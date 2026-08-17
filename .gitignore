@@ -19,8 +19,11 @@ dist-ssr
 .DS_Store
 
 # Raw/unprocessed source images (originals kept locally; the site only
-# uses the optimized copies bundled under src/assets)
-public/images/
+# uses the optimized copies bundled under src/assets). Scripts under
+# public/images/ (e.g. rebuild-webp.*) are still tracked.
+public/images/**/*.png
+public/images/**/*.jpg
+public/images/**/*.jpeg
 *.suo
 *.ntvs*
 *.njsproj
