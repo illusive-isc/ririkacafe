@@ -5,7 +5,7 @@
 // Usage: double-click rebuild-webp.bat, or `node rebuild-webp.mjs`.
 
 import sharp from 'sharp';
-import { readdirSync, mkdirSync } from 'fs';
+import { readdirSync, mkdirSync, unlinkSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
 
@@ -22,8 +22,16 @@ if (!files.length) {
   process.exit(1);
 }
 
-for (const file of files) {
-  const n = parseInt(file);
+// clear old output first so stale files can't linger if the count/numbering changes
+for (const old of readdirSync(outDir)) {
+  if (/^cast-\d+\.webp$/i.test(old)) unlinkSync(path.join(outDir, old));
+}
+
+// output names use the file's *position* in sorted order (1, 2, 3, ...),
+// not its literal number, so e.g. 10/20/30... still becomes cast-01/02/03.
+for (let i = 0; i < files.length; i++) {
+  const file = files[i];
+  const n = i + 1;
   const inPath = path.join(here, file);
   const outName = `cast-${String(n).padStart(2, '0')}.webp`;
   const outPath = path.join(outDir, outName);
