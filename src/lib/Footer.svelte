@@ -19,7 +19,6 @@
   <div class="wrap">
     <div class="brand">
       <img class="brand-logo" src={logo} alt="りりかふぇ" />
-      <p class="ja">りりかふぇ</p>
       <p class="en">RIRIKA CAFE in VRChat</p>
     </div>
 
@@ -39,7 +38,7 @@
   .site-footer {
     background: var(--accent-black);
     color: var(--baby-pink);
-    padding: 56px 0 30px;
+    padding: 42px 0 30px;
     text-align: center;
   }
 
@@ -51,15 +50,14 @@
   }
 
   .brand-logo {
-    height: 64px;
+    height: 76px;
     width: auto;
-  }
-
-  .brand .ja {
-    font-family: var(--font-jp-heading);
-    font-size: 26px;
-    color: #fff;
-    margin-top: 4px;
+    filter:
+      drop-shadow(1.5px 0 0 rgba(255, 255, 255, 0.92))
+      drop-shadow(-1.5px 0 0 rgba(255, 255, 255, 0.92))
+      drop-shadow(0 1.5px 0 rgba(255, 255, 255, 0.92))
+      drop-shadow(0 -1.5px 0 rgba(255, 255, 255, 0.92))
+      drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
   }
 
   .brand .en {
