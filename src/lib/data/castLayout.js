@@ -13,15 +13,20 @@
 // the plain center-based order untouched. Only affects the resting look —
 // on hover, the hovered photo is always brought fully to the front anyway.
 //
+// scale — a multiplier on top of the automatic center-distance size
+// (1 = unchanged, 1.15 = 15% bigger, 0.85 = 15% smaller). Also resting-look
+// only; hover sizing is unaffected.
+//
 // Index 1 = leftmost cast photo (cast-01.webp), 15 = rightmost. Add/edit
 // entries here to adjust any photo; omitted fields mean "leave as is".
 export const castLayout = {
   3: { shiftX: 0.6 },
-  7: { shiftX: -0.5 },
   9: { shiftX: 0.5 },
   10: { shiftX: 0.5 },
-  11: { shiftX: 0.4 },
+  11: { shiftX: 0.4, frontOf: 'left' },
   12: { shiftX: 0.2 },
-  13: { shiftX: 0.3 },
+  13: {
+    3: { shiftX: 0.6 },
+  },
   15: { shiftX: 0.25 },
 };

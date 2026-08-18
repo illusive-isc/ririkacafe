@@ -21,6 +21,10 @@
     return castLayout[i + 1]?.shiftX ?? 0;
   }
 
+  function scaleOf(i) {
+    return castLayout[i + 1]?.scale ?? 1;
+  }
+
   // automatic "center front, edges back" depth
   function baseDepth(i) {
     return castPhotos.length - Math.abs(i - castMid);
@@ -247,6 +251,7 @@
           class="cast-slot-inner"
           style:--depth={depthOf(i)}
           style:--dist={Math.abs(i - castMid)}
+          style:--scale-mult={scaleOf(i)}
         >
           <img class="cast-photo" {src} alt="りりかふぇ キャスト" loading="eager" decoding="async" />
         </div>
@@ -469,7 +474,8 @@
        from the slot underneath it. .cast-slot (with pointer-events: auto,
        the default) is the only element that should ever receive events. */
     pointer-events: none;
-    transform: translateX(var(--shift-x, 0px)) scale(clamp(0.82, calc(1 - var(--dist, 0) * 0.035), 1));
+    transform: translateX(var(--shift-x, 0px))
+      scale(calc(clamp(0.82, calc(1 - var(--dist, 0) * 0.035), 1) * var(--scale-mult, 1)));
     filter: drop-shadow(0 10px 14px rgba(122, 51, 80, 0.3));
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
   }
