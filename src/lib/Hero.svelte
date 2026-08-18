@@ -41,7 +41,7 @@
       if (j === i) {
         inner.style.transform = '';
         inner.style.zIndex = '50';
-        if (photo) photo.style.transform = 'scale(1.08) translateY(-1%)';
+        if (photo) photo.style.transform = 'translateY(-1%)';
         return;
       }
 
