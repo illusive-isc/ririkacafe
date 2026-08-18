@@ -3,6 +3,7 @@
   import Sparkle from './decor/Sparkle.svelte';
   import logo from '../assets/logo.png';
   import { intro } from './introState.svelte.js';
+  import { castLayout } from './data/castLayout.js';
 
   // filenames (cast-01.webp ... cast-15.webp) encode display order left to
   // right, with cast-08 sitting in the middle slot of the 15-wide row.
@@ -52,10 +53,29 @@
     });
   }
 
+  // apply per-photo corrections from castLayout.js (see that file for the
+  // units). Purely a visual offset on the <img> — the 15-slot grid used for
+  // layout and the hover fan-out math is never touched.
+  function applyPhotoShift() {
+    const slots = Array.from(stripEl.querySelectorAll('.cast-slot'));
+    if (!slots.length) return;
+    const areaWidth = stripEl.getBoundingClientRect().width / slots.length;
+
+    slots.forEach((slot, i) => {
+      const position = i + 1; // castLayout is keyed 1..15, left to right
+      const shiftX = castLayout[position]?.shiftX ?? 0;
+      const photo = slot.querySelector('.cast-photo');
+      if (photo) photo.style.setProperty('--shift-x', `${areaWidth * shiftX}px`);
+    });
+  }
+
   onMount(() => {
     const slots = Array.from(stripEl.querySelectorAll('.cast-slot'));
     const imgs = Array.from(stripEl.querySelectorAll('.cast-photo'));
     if (!slots.length) return;
+
+    applyPhotoShift();
+    window.addEventListener('resize', applyPhotoShift);
 
     const whenReady = (img) =>
       img.complete
@@ -109,6 +129,8 @@
         revealed = true;
       }
     });
+
+    return () => window.removeEventListener('resize', applyPhotoShift);
   });
 
   $effect(() => {
@@ -390,7 +412,7 @@
     max-width: none;
     flex-shrink: 0;
     display: block;
-    transform: scale(clamp(0.82, calc(1 - var(--dist, 0) * 0.035), 1));
+    transform: translateX(var(--shift-x, 0px)) scale(clamp(0.82, calc(1 - var(--dist, 0) * 0.035), 1));
     filter: drop-shadow(0 10px 14px rgba(122, 51, 80, 0.3));
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
   }

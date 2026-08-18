@@ -1,0 +1,13 @@
+// Per-photo position corrections for the Hero cast row.
+//
+// The row is treated as 15 equal-width areas (strip width / 15). shiftX is
+// expressed in *area widths*, not pixels, so it stays correct at any screen
+// size: 1 = shift right by one full area, -0.5 = shift left by half an
+// area, 0 = no change. Only the <img> is nudged — the underlying 15-slot
+// grid used for layout and the hover fan-out is never touched.
+//
+// Index 1 = leftmost cast photo (cast-01.webp), 15 = rightmost. Add/edit
+// entries here to adjust any photo; omitted or 0 means "leave as is".
+export const castLayout = {
+  3: { shiftX: 0.4 },
+};
