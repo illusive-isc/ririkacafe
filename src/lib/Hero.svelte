@@ -417,16 +417,24 @@
     min-width: 0;
     display: flex;
     justify-content: center;
+    /* TEMP DEBUG: visualize each of the 15 hit-test areas — remove when done */
+    outline: 2px solid rgba(255, 40, 40, 0.7);
+    background: rgba(255, 40, 40, 0.12);
   }
 
   .cast-slot:nth-child(even) {
     margin-bottom: clamp(6px, 1.6vw, 22px);
+    outline-color: rgba(30, 120, 255, 0.7);
+    background: rgba(30, 120, 255, 0.12);
   }
 
   .cast-slot-inner {
     position: relative;
     z-index: var(--depth, 1);
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), z-index 0s;
+    /* transparent wrapper — sized to its (pointer-events: none) photo, so
+       it must opt out too or it'll intercept hover on the photo's behalf */
+    pointer-events: none;
   }
 
   /* the actual push-neighbours-aside amounts are computed in JS from the
@@ -438,6 +446,12 @@
     max-width: none;
     flex-shrink: 0;
     display: block;
+    /* photos overlap their neighbours by design, but must never intercept
+       the pointer themselves — otherwise whichever photo currently sits on
+       top (e.g. the hovered one, pinned at z-index 50) "steals" hover/click
+       from the slot underneath it. .cast-slot (with pointer-events: auto,
+       the default) is the only element that should ever receive events. */
+    pointer-events: none;
     transform: translateX(var(--shift-x, 0px)) scale(clamp(0.82, calc(1 - var(--dist, 0) * 0.035), 1));
     filter: drop-shadow(0 10px 14px rgba(122, 51, 80, 0.3));
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
