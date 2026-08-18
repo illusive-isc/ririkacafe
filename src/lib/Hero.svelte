@@ -41,8 +41,9 @@
       const dir = Math.sign(j - i);
       const factor = dist === 1 ? 0.85 : dist === 2 ? 0.45 : 0.18;
 
+      // only the hovered slot's z-index changes; everyone else keeps
+      // whatever stacking they already have (--depth) even while pushed aside
       slot.style.transform = `translateX(${dir * factor * areaWidth}px)`;
-      slot.style.zIndex = String(Math.max(1, 20 - dist));
       if (photo) photo.style.transform = '';
     });
   }
