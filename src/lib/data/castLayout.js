@@ -7,6 +7,10 @@
 // half an area, 0 = no change. Only the <img> is nudged — the underlying
 // 15-slot grid used for layout and the hover fan-out is never touched.
 //
+// shiftY — vertical nudge, expressed as a fraction of the photo's *own*
+// height: 0.1 = down by 10% of its height, -0.1 = up by 10%, 0 = no
+// change. Stacks with the automatic even/odd stagger; also <img>-only.
+//
 // frontOf — 'left' | 'right' | 'both'. Only photos you explicitly mark here
 // get bumped in front of that specific neighbour, on top of the automatic
 // "center front, edges back" stacking (--depth); every unmarked photo keeps
@@ -25,8 +29,6 @@ export const castLayout = {
   10: { shiftX: 0.5 },
   11: { shiftX: 0.4, frontOf: 'left' },
   12: { shiftX: 0.2 },
-  13: {
-    3: { shiftX: 0.6 },
-  },
+  13: { scale: 1.2 },
   15: { shiftX: 0.25 },
 };
