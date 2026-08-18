@@ -29,6 +29,7 @@ export const castLayout = {
   10: { shiftX: 0.5 },
   11: { shiftX: 0.4, frontOf: 'left' },
   12: { shiftX: 0.2 },
-  13: { scale: 1.2 },
+  13: { scale: 1.2, shiftY: -0.12 },
+  14: { shiftX: 0.1 },
   15: { shiftX: 0.25 },
 };
