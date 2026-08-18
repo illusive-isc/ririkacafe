@@ -21,11 +21,26 @@
     return castLayout[i + 1]?.shiftX ?? 0;
   }
 
-  // base "center front, edges back" depth, plus an optional per-photo
-  // zBoost from castLayout.js for one-off stacking overrides
+  // automatic "center front, edges back" depth
+  function baseDepth(i) {
+    return castPhotos.length - Math.abs(i - castMid);
+  }
+
+  // only photos explicitly marked in castLayout.js (frontOf: 'left' /
+  // 'right' / 'both') get bumped in front of that specific neighbour;
+  // everyone else keeps the plain baseDepth untouched.
   function depthOf(i) {
-    const base = castPhotos.length - Math.abs(i - castMid);
-    return base + (castLayout[i + 1]?.zBoost ?? 0);
+    const frontOf = castLayout[i + 1]?.frontOf;
+    if (!frontOf) return baseDepth(i);
+
+    let d = baseDepth(i);
+    if ((frontOf === 'left' || frontOf === 'both') && i > 0) {
+      d = Math.max(d, baseDepth(i - 1) + 1);
+    }
+    if ((frontOf === 'right' || frontOf === 'both') && i < castPhotos.length - 1) {
+      d = Math.max(d, baseDepth(i + 1) + 1);
+    }
+    return d;
   }
 
   // .cast-slot is the fixed 15-way grid cell that owns the hover hit area —

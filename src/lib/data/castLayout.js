@@ -7,11 +7,11 @@
 // half an area, 0 = no change. Only the <img> is nudged — the underlying
 // 15-slot grid used for layout and the hover fan-out is never touched.
 //
-// zBoost — added on top of the automatic "center front, edges back"
-// stacking (--depth). Positive brings a photo further forward (in front of
-// more neighbours), negative pushes it further back. 0/omitted = the plain
-// center-based order. Only affects the resting look, not the hover fan-out
-// (the hovered photo is always brought to the very front regardless).
+// frontOf — 'left' | 'right' | 'both'. Only photos you explicitly mark here
+// get bumped in front of that specific neighbour, on top of the automatic
+// "center front, edges back" stacking (--depth); every unmarked photo keeps
+// the plain center-based order untouched. Only affects the resting look —
+// on hover, the hovered photo is always brought fully to the front anyway.
 //
 // Index 1 = leftmost cast photo (cast-01.webp), 15 = rightmost. Add/edit
 // entries here to adjust any photo; omitted fields mean "leave as is".
