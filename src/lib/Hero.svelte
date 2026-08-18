@@ -433,7 +433,7 @@
      real rendered area width (see handleSlotEnter) so they always match
      the current 15-slot layout; this only handles the resting look */
   .cast-photo {
-    height: clamp(110px, 36vw, 630px);
+    height: clamp(85px, 27vw, 470px);
     width: auto;
     max-width: none;
     flex-shrink: 0;
