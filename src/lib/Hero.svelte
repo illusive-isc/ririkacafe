@@ -417,15 +417,10 @@
     min-width: 0;
     display: flex;
     justify-content: center;
-    /* TEMP DEBUG: visualize each of the 15 hit-test areas — remove when done */
-    outline: 2px solid rgba(255, 40, 40, 0.7);
-    background: rgba(255, 40, 40, 0.12);
   }
 
   .cast-slot:nth-child(even) {
     margin-bottom: clamp(6px, 1.6vw, 22px);
-    outline-color: rgba(30, 120, 255, 0.7);
-    background: rgba(30, 120, 255, 0.12);
   }
 
   .cast-slot-inner {
