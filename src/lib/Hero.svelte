@@ -17,6 +17,10 @@
   let revealCast = null;
   let revealed = false;
 
+  function shiftOf(i) {
+    return castLayout[i + 1]?.shiftX ?? 0;
+  }
+
   // Push amounts are derived from the *actual* rendered area width (strip
   // width / 15) instead of fixed clamp() values, so the fan-out always lines
   // up with the current 15-slot layout regardless of viewport size.
@@ -62,10 +66,8 @@
     const areaWidth = stripEl.getBoundingClientRect().width / slots.length;
 
     slots.forEach((slot, i) => {
-      const position = i + 1; // castLayout is keyed 1..15, left to right
-      const shiftX = castLayout[position]?.shiftX ?? 0;
       const photo = slot.querySelector('.cast-photo');
-      if (photo) photo.style.setProperty('--shift-x', `${areaWidth * shiftX}px`);
+      if (photo) photo.style.setProperty('--shift-x', `${areaWidth * shiftOf(i)}px`);
     });
   }
 

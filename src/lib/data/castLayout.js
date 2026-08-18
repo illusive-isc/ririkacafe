@@ -9,5 +9,12 @@
 // Index 1 = leftmost cast photo (cast-01.webp), 15 = rightmost. Add/edit
 // entries here to adjust any photo; omitted or 0 means "leave as is".
 export const castLayout = {
-  3: { shiftX: 0.4 },
+  3: { shiftX: 0.6 },
+  7: { shiftX: -0.5 },
+  9: { shiftX: 0.5 },
+  10: { shiftX: 0.5 },
+  11: { shiftX: 0.4 },
+  12: { shiftX: 0.2 },
+  13: { shiftX: 0.3 },
+  15: { shiftX: 0.25 },
 };
