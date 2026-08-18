@@ -21,6 +21,11 @@
     return castLayout[i + 1]?.shiftX ?? 0;
   }
 
+  // .cast-slot is the fixed 15-way grid cell that owns the hover hit area —
+  // it never moves. Only .cast-slot-inner (its child) gets transformed, so
+  // the mouseenter/mouseleave judgement area stays put even while neighbours
+  // visually slide aside.
+  //
   // Push amounts are derived from the *actual* rendered area width (strip
   // width / 15) instead of fixed clamp() values, so the fan-out always lines
   // up with the current 15-slot layout regardless of viewport size.
@@ -29,10 +34,13 @@
     const areaWidth = stripEl.getBoundingClientRect().width / slots.length;
 
     slots.forEach((slot, j) => {
+      const inner = slot.querySelector('.cast-slot-inner');
       const photo = slot.querySelector('.cast-photo');
+      if (!inner) return;
+
       if (j === i) {
-        slot.style.transform = '';
-        slot.style.zIndex = '50';
+        inner.style.transform = '';
+        inner.style.zIndex = '50';
         if (photo) photo.style.transform = 'scale(1.08) translateY(-1%)';
         return;
       }
@@ -43,7 +51,7 @@
 
       // only the hovered slot's z-index changes; everyone else keeps
       // whatever stacking they already have (--depth) even while pushed aside
-      slot.style.transform = `translateX(${dir * factor * areaWidth}px)`;
+      inner.style.transform = `translateX(${dir * factor * areaWidth}px)`;
       if (photo) photo.style.transform = '';
     });
   }
@@ -51,24 +59,25 @@
   function handleSlotLeave() {
     const slots = Array.from(stripEl.querySelectorAll('.cast-slot'));
     slots.forEach((slot) => {
-      slot.style.transform = '';
-      slot.style.zIndex = '';
+      const inner = slot.querySelector('.cast-slot-inner');
+      if (inner) inner.style.transform = '';
+      if (inner) inner.style.zIndex = '';
       const photo = slot.querySelector('.cast-photo');
       if (photo) photo.style.transform = '';
     });
   }
 
   // apply per-photo corrections from castLayout.js (see that file for the
-  // units). Purely a visual offset on the <img> — the 15-slot grid used for
-  // layout and the hover fan-out math is never touched.
+  // units). This moves .cast-slot itself (a static, one-time transform —
+  // never changed by hover) so the hover hit area follows the photo to its
+  // corrected spot instead of staying behind at the untouched grid position.
   function applyPhotoShift() {
     const slots = Array.from(stripEl.querySelectorAll('.cast-slot'));
     if (!slots.length) return;
     const areaWidth = stripEl.getBoundingClientRect().width / slots.length;
 
     slots.forEach((slot, i) => {
-      const photo = slot.querySelector('.cast-photo');
-      if (photo) photo.style.setProperty('--shift-x', `${areaWidth * shiftOf(i)}px`);
+      slot.style.setProperty('--shift-x', `${areaWidth * shiftOf(i)}px`);
     });
   }
 
@@ -88,20 +97,22 @@
             img.addEventListener('error', resolve, { once: true });
           });
 
+    const inners = slots.map((slot) => slot.querySelector('.cast-slot-inner'));
+
     Promise.all(imgs.map(whenReady)).then(() => {
       const stripRect = stripEl.getBoundingClientRect();
       const centerX = stripRect.left + stripRect.width / 2;
       const mid = (slots.length - 1) / 2;
 
-      const offsets = slots.map((slot) => {
-        const rect = slot.getBoundingClientRect();
+      const offsets = inners.map((inner) => {
+        const rect = inner.getBoundingClientRect();
         return centerX - (rect.left + rect.width / 2);
       });
 
-      slots.forEach((slot, i) => {
-        slot.style.transition = 'none';
-        slot.style.transform = `translateX(${offsets[i]}px) scale(0.35)`;
-        slot.style.opacity = '0';
+      inners.forEach((inner, i) => {
+        inner.style.transition = 'none';
+        inner.style.transform = `translateX(${offsets[i]}px) scale(0.35)`;
+        inner.style.opacity = '0';
       });
 
       // force reflow so the collapsed state paints before animating out
@@ -109,17 +120,17 @@
 
       revealCast = () => {
         requestAnimationFrame(() => {
-          slots.forEach((slot, i) => {
+          inners.forEach((inner, i) => {
             const dist = Math.abs(i - mid);
-            slot.style.transition = `transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) ${dist * 55}ms, opacity 0.7s ease ${dist * 55}ms`;
-            slot.style.transform = '';
-            slot.style.opacity = '1';
+            inner.style.transition = `transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) ${dist * 55}ms, opacity 0.7s ease ${dist * 55}ms`;
+            inner.style.transform = '';
+            inner.style.opacity = '1';
           });
 
           setTimeout(
             () => {
-              slots.forEach((slot) => {
-                slot.style.transition = '';
+              inners.forEach((inner) => {
+                inner.style.transition = '';
               });
             },
             900 + mid * 55 + 100
@@ -207,12 +218,16 @@
       <div
         class="cast-slot"
         role="listitem"
-        style:--depth={castPhotos.length - Math.abs(i - castMid)}
-        style:--dist={Math.abs(i - castMid)}
         onmouseenter={() => handleSlotEnter(i)}
         onmouseleave={handleSlotLeave}
       >
-        <img class="cast-photo" {src} alt="りりかふぇ キャスト" loading="eager" decoding="async" />
+        <div
+          class="cast-slot-inner"
+          style:--depth={castPhotos.length - Math.abs(i - castMid)}
+          style:--dist={Math.abs(i - castMid)}
+        >
+          <img class="cast-photo" {src} alt="りりかふぇ キャスト" loading="eager" decoding="async" />
+        </div>
       </div>
     {/each}
   </div>
@@ -392,18 +407,31 @@
     overflow: visible;
   }
 
+  /* the 15-way grid cell; this is what owns the hover hit area. --shift-x
+     (from castLayout.js) nudges it via `left`, not `transform` — a
+     transform would give every slot its own stacking context and break
+     the shared --depth ordering below whenever a shifted photo overlaps
+     its neighbour. `left` moves the box (visually and for hit-testing)
+     without that side effect, and is only ever set once on mount/resize —
+     never touched by hover — so the hit area never moves *during* an
+     interaction. */
   .cast-slot {
     position: relative;
     flex: 1 1 0;
     min-width: 0;
     display: flex;
     justify-content: center;
-    z-index: var(--depth, 1);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), z-index 0s;
+    left: var(--shift-x, 0px);
   }
 
   .cast-slot:nth-child(even) {
     margin-bottom: clamp(6px, 1.6vw, 22px);
+  }
+
+  .cast-slot-inner {
+    position: relative;
+    z-index: var(--depth, 1);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), z-index 0s;
   }
 
   /* the actual push-neighbours-aside amounts are computed in JS from the
@@ -415,7 +443,7 @@
     max-width: none;
     flex-shrink: 0;
     display: block;
-    transform: translateX(var(--shift-x, 0px)) scale(clamp(0.82, calc(1 - var(--dist, 0) * 0.035), 1));
+    transform: scale(clamp(0.82, calc(1 - var(--dist, 0) * 0.035), 1));
     filter: drop-shadow(0 10px 14px rgba(122, 51, 80, 0.3));
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
   }
