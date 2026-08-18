@@ -68,16 +68,16 @@
   }
 
   // apply per-photo corrections from castLayout.js (see that file for the
-  // units). This moves .cast-slot itself (a static, one-time transform —
-  // never changed by hover) so the hover hit area follows the photo to its
-  // corrected spot instead of staying behind at the untouched grid position.
+  // units). Purely a visual offset on the <img> — the hover hit area
+  // (.cast-slot) is intentionally left at the untouched grid position.
   function applyPhotoShift() {
     const slots = Array.from(stripEl.querySelectorAll('.cast-slot'));
     if (!slots.length) return;
     const areaWidth = stripEl.getBoundingClientRect().width / slots.length;
 
     slots.forEach((slot, i) => {
-      slot.style.setProperty('--shift-x', `${areaWidth * shiftOf(i)}px`);
+      const photo = slot.querySelector('.cast-photo');
+      if (photo) photo.style.setProperty('--shift-x', `${areaWidth * shiftOf(i)}px`);
     });
   }
 
@@ -407,21 +407,16 @@
     overflow: visible;
   }
 
-  /* the 15-way grid cell; this is what owns the hover hit area. --shift-x
-     (from castLayout.js) nudges it via `left`, not `transform` — a
-     transform would give every slot its own stacking context and break
-     the shared --depth ordering below whenever a shifted photo overlaps
-     its neighbour. `left` moves the box (visually and for hit-testing)
-     without that side effect, and is only ever set once on mount/resize —
-     never touched by hover — so the hit area never moves *during* an
-     interaction. */
+  /* the fixed 15-way grid cell; this is what owns the hover hit area, so it
+     never gets a transform — only .cast-slot-inner moves. castLayout.js's
+     --shift-x is applied to .cast-photo only (see below), so the hit area
+     stays at the plain grid position on purpose. */
   .cast-slot {
     position: relative;
     flex: 1 1 0;
     min-width: 0;
     display: flex;
     justify-content: center;
-    left: var(--shift-x, 0px);
   }
 
   .cast-slot:nth-child(even) {
@@ -443,7 +438,7 @@
     max-width: none;
     flex-shrink: 0;
     display: block;
-    transform: scale(clamp(0.82, calc(1 - var(--dist, 0) * 0.035), 1));
+    transform: translateX(var(--shift-x, 0px)) scale(clamp(0.82, calc(1 - var(--dist, 0) * 0.035), 1));
     filter: drop-shadow(0 10px 14px rgba(122, 51, 80, 0.3));
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
   }
