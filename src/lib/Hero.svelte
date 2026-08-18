@@ -21,6 +21,13 @@
     return castLayout[i + 1]?.shiftX ?? 0;
   }
 
+  // base "center front, edges back" depth, plus an optional per-photo
+  // zBoost from castLayout.js for one-off stacking overrides
+  function depthOf(i) {
+    const base = castPhotos.length - Math.abs(i - castMid);
+    return base + (castLayout[i + 1]?.zBoost ?? 0);
+  }
+
   // .cast-slot is the fixed 15-way grid cell that owns the hover hit area —
   // it never moves. Only .cast-slot-inner (its child) gets transformed, so
   // the mouseenter/mouseleave judgement area stays put even while neighbours
@@ -223,7 +230,7 @@
       >
         <div
           class="cast-slot-inner"
-          style:--depth={castPhotos.length - Math.abs(i - castMid)}
+          style:--depth={depthOf(i)}
           style:--dist={Math.abs(i - castMid)}
         >
           <img class="cast-photo" {src} alt="りりかふぇ キャスト" loading="eager" decoding="async" />
