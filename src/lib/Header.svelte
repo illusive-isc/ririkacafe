@@ -9,7 +9,6 @@
     { href: '#about', label: 'ABOUT', jp: 'コンセプト' },
     { href: '#cast', label: 'CAST', jp: 'キャスト' },
     { href: '#system', label: 'SYSTEM', jp: 'システム' },
-    { href: '#schedule', label: 'SCHEDULE', jp: '出勤情報' },
     { href: '#gallery', label: 'GALLERY', jp: 'ギャラリー' },
     { href: '#access', label: 'ACCESS', jp: 'アクセス' },
     { href: '#sns', label: 'SNS', jp: '最新情報' },
@@ -35,7 +34,7 @@
     </nav>
 
     <div class="actions">
-      <a class="reserve" href="#schedule">
+      <a class="reserve" href="#sns">
         <Heart size={13} color="#FF78A8" />
         <span>ご予約</span>
       </a>

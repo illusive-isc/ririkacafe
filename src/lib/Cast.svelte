@@ -27,8 +27,8 @@
             <p class="type">{c.type}</p>
             <h3>{c.name}<span class="en">{c.en}</span></h3>
             <p class="note">{c.note}</p>
-            <a class="pick" style:--accent={c.accent} href="#schedule">
-              <Heart size={12} color="#fff" /> 出勤日をチェック
+            <a class="pick" style:--accent={c.accent} href="#sns">
+              <Heart size={12} color="#fff" /> 出勤情報をチェック
             </a>
           </div>
         </article>

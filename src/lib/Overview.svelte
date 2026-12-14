@@ -1,8 +1,5 @@
 <script>
-  import CastPortrait from './decor/CastPortrait.svelte';
   import Heart from './decor/Heart.svelte';
-  import { casts } from './data/casts.js';
-  import { schedule } from './data/schedule.js';
 
   const navIcons = [
     { id: 'system', en: 'System', ja: 'システム', href: '#system', icon: 'heart' },
@@ -25,34 +22,6 @@
           カウンター越しに、小悪魔たちとの甘いひとときを。
         </p>
       </div>
-
-      <div class="card next-schedule">
-        <p class="eyebrow">Next Schedule</p>
-        <h3>出勤予定</h3>
-        <ul>
-          {#each schedule.slice(0, 3) as s}
-            <li>
-              <span class="date">{s.date} <em>{s.day}</em></span>
-              <span class="time">{s.time}</span>
-              <span class="casts">{s.casts}</span>
-            </li>
-          {/each}
-        </ul>
-        <a class="btn-outline small" href="#schedule">スケジュール一覧を見る</a>
-      </div>
-    </div>
-
-    <div class="col cast-col">
-      <p class="eyebrow center">Today&rsquo;s Cast</p>
-      <div class="mini-cast-grid">
-        {#each casts as c}
-          <a class="mini-cast" href="#cast">
-            <CastPortrait from={c.from} to={c.to} accent={c.accent} />
-            <span class="status" class:active={c.active}><span class="dot"></span>{c.status}</span>
-            <span class="name">{c.name}</span>
-          </a>
-        {/each}
-      </div>
     </div>
 
     <div class="col reserve-col">
@@ -60,7 +29,7 @@
         <span class="ring"><Heart size={20} color="#fff" /></span>
         <h3>RESERVATION</h3>
         <p class="text">事前に契約(ご予約)して、<br />特別な夜を確約しよう&hearts;</p>
-        <a class="btn-contract small" href="#schedule">ご予約はこちら&hearts;</a>
+        <a class="btn-contract small" href="#sns">ご予約はこちら&hearts;</a>
       </div>
     </div>
   </div>
@@ -106,7 +75,7 @@
 
   .panel {
     display: grid;
-    grid-template-columns: 260px 1fr 230px;
+    grid-template-columns: 1fr 280px;
     gap: 22px;
     align-items: stretch;
   }
@@ -135,12 +104,7 @@
     margin: 0 0 6px;
   }
 
-  .eyebrow.center {
-    text-align: center;
-  }
-
   .welcome h3,
-  .next-schedule h3,
   .reserve h3 {
     font-family: var(--font-jp-heading);
     font-size: 17px;
@@ -154,106 +118,11 @@
     color: var(--ink-soft);
   }
 
-  .next-schedule ul {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    margin-bottom: 14px;
-  }
-
-  .next-schedule li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    font-size: 11.5px;
-    padding-bottom: 8px;
-    border-bottom: 1px dashed var(--rose-pink);
-    color: var(--ink-soft);
-  }
-
-  .next-schedule .date {
-    font-weight: 700;
-    color: var(--cherry-pink-deep);
-  }
-
-  .next-schedule .date em {
-    font-style: normal;
-    font-family: var(--font-en-elegant);
-    color: var(--gold-deep);
-    margin-left: 2px;
-  }
-
-  .next-schedule .casts {
-    width: 100%;
-    color: var(--ink);
-    font-weight: 600;
-  }
-
-  .btn-outline.small,
   .btn-contract.small {
     width: 100%;
     justify-content: center;
     padding: 10px 14px;
     font-size: 12.5px;
-  }
-
-  .cast-col {
-    justify-content: flex-start;
-  }
-
-  .mini-cast-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    flex: 1;
-  }
-
-  .mini-cast {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding: 8px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--baby-pink);
-    background: var(--milk-white);
-    transition: transform 0.2s ease, border-color 0.2s ease;
-  }
-
-  .mini-cast:hover {
-    transform: translateY(-4px);
-    border-color: var(--cherry-pink);
-  }
-
-  .mini-cast .status {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 9.5px;
-    font-weight: 700;
-    color: var(--ink-soft);
-  }
-
-  .mini-cast .status .dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #b7b7b7;
-  }
-
-  .mini-cast .status.active {
-    color: var(--cherry-pink-deep);
-  }
-
-  .mini-cast .status.active .dot {
-    background: var(--cherry-pink-deep);
-  }
-
-  .mini-cast .name {
-    font-family: var(--font-jp-heading);
-    font-size: 13.5px;
-    color: var(--ink);
   }
 
   .reserve-col {
@@ -371,18 +240,12 @@
     .panel {
       grid-template-columns: 1fr;
     }
-    .mini-cast-grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
   }
 
   @media (max-width: 620px) {
     .iconnav {
       grid-template-columns: repeat(3, 1fr);
       row-gap: 22px;
-    }
-    .mini-cast-grid {
-      grid-template-columns: repeat(2, 1fr);
     }
   }
 </style>

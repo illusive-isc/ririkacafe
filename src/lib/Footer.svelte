@@ -6,7 +6,6 @@
     { href: '#about', label: 'ABOUT' },
     { href: '#cast', label: 'CAST' },
     { href: '#system', label: 'SYSTEM' },
-    { href: '#schedule', label: 'SCHEDULE' },
     { href: '#gallery', label: 'GALLERY' },
     { href: '#access', label: 'ACCESS' },
     { href: '#sns', label: 'SNS' },
